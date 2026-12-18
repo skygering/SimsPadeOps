@@ -284,20 +284,20 @@ else:
 
 # Plot on left axis
 # ax1.plot(time, x_act, label="x", color='tab:red')
-ax1.plot(time, plot_an_les, label = "LES an", color="tab:orange")
-ax1.plot(time, plot_an_umm, label = "UMM an", color="tab:green", linestyle = "--")
-ax1.plot(time, plot_an_ferreira, label = "Ferreira", color="tab:green")
+ax1.plot(time, plot_an_les, label=r"$a_{n, LES}$", color="tab:orange")
+ax1.plot(time, plot_an_umm, label=r"$a_{n, UMM}$", color="tab:green", linestyle = "--")
+ax1.plot(time, plot_an_ferreira, label=r"$a_{n, Ferreira}$", color="tab:green")
 ax1.set_ylim(0.0, 0.5)
 ax1.set_xlim(90, 95)
-ax1.set_ylabel('x, v, an')  # Label for left axis
-ax1.set_xlabel('time')
+ax1.set_ylabel(r'$a_n$', size = 14)  # Label for left axis
+ax1.set_xlabel('Time', size =14)
 
 # Create second y-axis and plot ct
 ax2 = ax1.twinx()
-ax2.plot(time, 1 - v_act, label="LES Urel", color='tab:red', linestyle = "dotted", alpha = 0.5)
-ax2.plot(time, ct, label="LES CT", color='tab:blue', linestyle = "dotted", alpha = 0.5)
+# ax2.plot(time, 1 - v_act, label="LES Urel", color='tab:red', linestyle = "dotted", alpha = 0.5)
+ax2.plot(time, ct, label=r"$C_{T, LES}$", color='tab:blue', alpha = 0.5)
 ax2.set_ylim(0.0, 1.5)
-ax2.set_ylabel('ct')  # Label for right axis
+ax2.set_ylabel(r'$C_T$', size=14)  # Label for right axis
 
 ax1.grid(True, alpha=0.3)  # Add grid to left axis
 
@@ -398,23 +398,24 @@ else:
     plot_an_umm = an_umm
     plot_an_oye = an_oye
 
-# Plot on left axis
-# ax1.plot(time, x_act, label="x", color='tab:red')
-ax1.plot(time, plot_an_les, label = "LES an", color="tab:orange")
-ax1.plot(time, plot_an_umm, label = "UMM an", color="tab:green", linestyle = "--")
-ax1.plot(time, plot_an_oye, label = "Oye", color="tab:green")
-ax1.set_ylim(0.0, 0.5)
-ax1.set_xlim(90, 95)
-ax1.set_ylabel('x, v, an')  # Label for left axis
-ax1.set_xlabel('time')
-
 # Create second y-axis and plot ct
 ax2 = ax1.twinx()
-ax2.plot(time, 1 - v_act, label="LES Urel", color='tab:red', linestyle = "dotted", alpha = 0.5)
-ax2.plot(time, ct, label="LES CT", color='tab:blue', linestyle = "dotted", alpha = 0.5)
+# ax2.plot(time, 1 - v_act, label="LES Urel", color='tab:red', linestyle = "dotted", alpha = 0.5)
+ax2.plot(time, ct, label=r"$C_{T, LES}$", color='tab:red', linestyle = "--", alpha = 0.5)
 ax2.set_ylim(0.0, 1.5)
-ax2.set_ylabel('ct')  # Label for right axis
+ax2.set_ylabel(r'$C_T$', size=14)  # Label for right axis
 
+# Plot on left axis
+# ax1.plot(time, x_act, label="x", color='tab:red')
+# ax1.plot(time, plot_an_ferreira, label=r"$a_{n, Ferreira}$", color="tab:orange")
+# ax1.plot(time, plot_an_oye, label = r"$a_{n, \text{Oye}}$", color="tab:green")
+# ax1.plot(time, plot_an_les, label = r"$a_{n, \text{LES}}$", color="k")
+ax1.plot(time, plot_an_umm, label = r"$a_{n, \text{UMM}}$", color="tab:grey", linestyle = "--")
+# ax1.plot(time, plot_an_oye, label = r"$a_{n, \text{Oye}}$", color="tab:green")
+ax1.set_ylim(0.0, 0.5)
+ax1.set_xlim(90, 95)
+ax1.set_ylabel(r'$a_n$', size = 14)  # Label for left axis
+ax1.set_xlabel('Time', size =14)
 ax1.grid(True, alpha=0.3)  # Add grid to left axis
 
 # # Combine legends

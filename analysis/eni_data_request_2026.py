@@ -44,17 +44,22 @@ sims_32_folder = os.path.join(au.DATA_PATH, "F_0032_SU_Files")
 rows_32, fields_32 = mplts.get_sim_varied_params(sims_32_folder)
 ids_32, dt_32, surge_freq_32, tstop_32, n_hrs_32 = zip(*rows_32)
 
-# --- F_0036 ---
-sims_36_folder = os.path.join(au.DATA_PATH, "F_0036_SU_Files")
-rows_36, fields_36 = mplts.get_sim_varied_params(sims_36_folder)
-ids_36, cT_36, surge_amplitude_36, surge_freq_36, nx_36, ny_36, nz_36, Lx_36, Ly_36, Lz_36, dt_36, tstop_36, n_hrs_36, filterWidth_36, useCorrection_36 = zip(*rows_36)
+# --- F_0041 ---
+sims_41_folder = os.path.join(au.DATA_PATH, "F_0041_SU_Files")
+rows_41, fields_41 = mplts.get_sim_varied_params(sims_41_folder)
+ids_41, cT_41, surge_amplitude_41, surge_freq_41, dt_41, tstop_41,n_hrs_41, filterWidth_41, useCorrection_41 = zip(*rows_41)
 
-# --- F_0039 ---
-sims_39_folder = os.path.join(au.DATA_PATH, "F_0039_SU_Files")
-rows_39, fields_39 = mplts.get_sim_varied_params(sims_39_folder)
-ids_39, cT_39, surge_amplitude_39, surge_freq_39, nx_39, ny_39, nz_39, Lx_39, Ly_39, Lz_39, dt_39, tstop_39, n_hrs_39, filterWidth_39, useCorrection_39 = zip(*rows_39)
+# # --- F_0036 ---
+# sims_36_folder = os.path.join(au.DATA_PATH, "F_0036_SU_Files")
+# rows_36, fields_36 = mplts.get_sim_varied_params(sims_36_folder)
+# ids_36, cT_36, surge_amplitude_36, surge_freq_36, nx_36, ny_36, nz_36, Lx_36, Ly_36, Lz_36, dt_36, tstop_36, n_hrs_36, filterWidth_36, useCorrection_36 = zip(*rows_36)
 
-# --- F_0040 ---
+# # --- F_0039 ---
+# sims_39_folder = os.path.join(au.DATA_PATH, "F_0039_SU_Files")
+# rows_39, fields_39 = mplts.get_sim_varied_params(sims_39_folder)
+# ids_39, cT_39, surge_amplitude_39, surge_freq_39, nx_39, ny_39, nz_39, Lx_39, Ly_39, Lz_39, dt_39, tstop_39, n_hrs_39, filterWidth_39, useCorrection_39 = zip(*rows_39)
+
+# # --- F_0040 ---
 sims_40_folder = os.path.join(au.DATA_PATH, "F_0040_SU_Files")
 rows_40, fields_40 = mplts.get_sim_varied_params(sims_40_folder)
 ids_40, cT_40, surge_amplitude_40, surge_freq_40, nx_40, ny_40, nz_40, Lx_40, Ly_40, Lz_40, dt_40, tstop_40, n_hrs_40, filterWidth_40, useCorrection_40 = zip(*rows_40)
@@ -90,17 +95,17 @@ df32 = pd.DataFrame({
     "useCorrection": useCorrection_29[0],
 })
 
-df36 = pd.DataFrame({
-    "id": ids_36,
-    "surge_freq": num(surge_freq_36),
-    "surge_amplitude": num(surge_amplitude_36),
-    "cT": num(cT_36), 
-    "nx": num(nx_36[0]), "ny": num(ny_36[0]), "nz": num(nz_36[0]),
-    "Lx": num(Lx_36[0]), "Ly": num(Ly_36[0]), "Lz": num(Lz_36[0]),
-    "dt": num(dt_36),
-    "filterWidth": num(filterWidth_36[0]),
-    "useCorrection": useCorrection_36[0],
-})
+# df36 = pd.DataFrame({
+#     "id": ids_36,
+#     "surge_freq": num(surge_freq_36),
+#     "surge_amplitude": num(surge_amplitude_36),
+#     "cT": num(cT_36), 
+#     "nx": num(nx_36[0]), "ny": num(ny_36[0]), "nz": num(nz_36[0]),
+#     "Lx": num(Lx_36[0]), "Ly": num(Ly_36[0]), "Lz": num(Lz_36[0]),
+#     "dt": num(dt_36),
+#     "filterWidth": num(filterWidth_36[0]),
+#     "useCorrection": useCorrection_36[0],
+# })
 
 # df39 = pd.DataFrame({
 #     "id": ids_39,
@@ -114,17 +119,29 @@ df36 = pd.DataFrame({
 #     "useCorrection": useCorrection_39[0],
 # })
 
-# df40 = pd.DataFrame({
-#     "id": ids_40,
-#     "surge_freq": num(surge_freq_40),
-#     "surge_amplitude": num(surge_amplitude_40),
-#     "cT": num(cT_40), 
-#     "nx": num(nx_40[0]), "ny": num(ny_40[0]), "nz": num(nz_40[0]),
-#     "Lx": num(Lx_40[0]), "Ly": num(Ly_40[0]), "Lz": num(Lz_40[0]),
-#     "dt": num(dt_40),
-#     "filterWidth": num(filterWidth_40[0]),
-#     "useCorrection": useCorrection_40[0],
-# })
+df41 = pd.DataFrame({
+    "id": ids_41,
+    "surge_freq": num(surge_freq_41),
+    "surge_amplitude": num(surge_amplitude_41),
+    "cT": num(cT_41), 
+    "nx": num(nx_29[0]), "ny": num(ny_29[0]), "nz": num(nz_29[0]),
+    "Lx": num(Lx_29[0]), "Ly": num(Ly_29[0]), "Lz": num(Lz_29[0]),
+    "dt": num(dt_41),
+    "filterWidth": num(filterWidth_41),
+    "useCorrection": useCorrection_41,
+})
+
+df40 = pd.DataFrame({
+    "id": ids_40,
+    "surge_freq": num(surge_freq_40),
+    "surge_amplitude": num(surge_amplitude_40),
+    "cT": num(cT_40), 
+    "nx": num(nx_40[0]), "ny": num(ny_40[0]), "nz": num(nz_40[0]),
+    "Lx": num(Lx_40[0]), "Ly": num(Ly_40[0]), "Lz": num(Lz_40[0]),
+    "dt": num(dt_40),
+    "filterWidth": num(filterWidth_40[0]),
+    "useCorrection": useCorrection_40[0],
+})
 
 
 # keep dt ! 0.005 only
@@ -133,24 +150,25 @@ df32 = df32[df32["dt"] != 0.005]
 df29 = df29[df29["dt"] == 0.005]
 # remove data that is numerically wrong
 # Remove known bad df36 cases
-bad_cases = [
-    (0.2, 0.75, 1.0),
-    (0.3, 0.25, 1.0),
-    (0.4, 0.25, 1.0),
-    (0.4, 1.50, 1.0),
-]
+# bad_cases = [
+#     (0.2, 0.75, 1.0),
+#     (0.3, 0.25, 1.0),
+#     (0.4, 0.25, 1.0),
+#     (0.4, 1.50, 1.0),
+#     (0.05, 0.75, 1.0),
+#     (0.05, 1.5, 1.0),
+# ]
 
-mask_bad = pd.Series(False, index=df36.index)
-for A, f, ct in bad_cases:
-    mask_bad |= (
-        np.isclose(df36["surge_amplitude"], A) &
-        np.isclose(df36["surge_freq"], f) &
-        np.isclose(df36["cT"], ct)
-    )
+# mask_bad = pd.Series(False, index=df36.index)
+# for A, f, ct in bad_cases:
+#     mask_bad |= (
+#         np.isclose(df36["surge_amplitude"], A) &
+#         np.isclose(df36["surge_freq"], f) &
+#         np.isclose(df36["cT"], ct)
+#     )
 
-df36 = df36.loc[~mask_bad].copy()
-print(f"Removed {mask_bad.sum()} rows from df36")
-
+# df36 = df36.loc[~mask_bad].copy()
+# print(f"Removed {mask_bad.sum()} rows from df36")
 
 # %%
 def load_runs_to_timeseries(df_runs, sim_folder, spinup_time, nbins = 100):
@@ -195,22 +213,40 @@ print("Loading 29")
 ts29 = load_runs_to_timeseries(df29, sims_29_folder, 75)
 print("Loading 32")
 ts32 = load_runs_to_timeseries(df32, sims_32_folder, 75)
-print("Loading 36")
-ts36 = load_runs_to_timeseries(df36, sims_36_folder, 0)
+
+# print("Loading 36")
+# ts36 = load_runs_to_timeseries(df36, sims_36_folder, 75)
 # print("Loading 39")
 # ts39 = load_runs_to_timeseries(df39, sims_39_folder, 0)
-# print("Loading 40")
-# ts40 = load_runs_to_timeseries(df40, sims_40_folder, 75)
+
+
+print("Loading 40")
+ts40 = load_runs_to_timeseries(df40, sims_40_folder, 75)
+
+print("Loading 41")
+ts41 = load_runs_to_timeseries(df41, sims_41_folder, 75)
+
+# %%
+ts29["RunSource"] = "F_0029"
+ts32["RunSource"] = "F_0032"
+ts40["RunSource"] = "F_0040"
+ts41["RunSource"] = "F_0041"
+
+# %%
+ts41[ts41["Frequency"] == 3]
 
 # %%
 print("Combining")
-final_surge_df = pd.concat([ts29, ts32, ts36], ignore_index=True, sort=False)
+final_surge_df = pd.concat([ts29, ts32, ts41], ignore_index=True, sort=False)
 
 # %%
 final_surge_df.keys()
 final_surge_df = final_surge_df[final_surge_df["Surge_Amplitude"] < 0.5]
-final_surge_df = final_surge_df[final_surge_df["Surge_Amplitude"] != 0.05]
-final_surge_df = final_surge_df[final_surge_df["Frequency"] <= 2.0]
+# final_surge_df = final_surge_df[final_surge_df["Surge_Amplitude"] >= 0.05]
+# final_surge_df = final_surge_df[final_surge_df["Frequency"] <= 2.0]
+
+# %%
+final_surge_df[final_surge_df["Frequency"] == 3]
 
 # %%
 final_surge_df = final_surge_df.rename(columns={"UDisk": "LES_UDisk", "Power": "LES_Power", "DeltaX": "XTurb"})
@@ -248,39 +284,64 @@ final_surge_df["CT_diff"] = final_surge_df["LES_CT"] - final_surge_df["UMM_CT"]
 final_surge_df["CP_diff"] = final_surge_df["LES_CP"] - final_surge_df["UMM_CP"]
 
 # %%
+final_surge_df[final_surge_df["Frequency"] == 3]
+
+# %%
+final_surge_df.keys()
+
+# %%
+flag = final_surge_df["useCorrection"].astype(str).str.strip().str.lower()
+
+# %%
+sub = final_surge_df[
+    np.isclose(final_surge_df["CT_prime"], 2.33)
+    # & (flag == "true")
+]
+sub
+
+# %%
+sns.scatterplot(data = sub, x = "Phase", y = "LES_CT", hue = "Surge_Amplitude", style = "useCorrection", alpha = 0.5)
+
+# %%
+final_surge_df = final_surge_df[(final_surge_df["CT_prime"] != 2.33) | (flag == "false")]
+
+# %%
+np.unique(final_surge_df[final_surge_df["CT_prime"] == 2.33]["useCorrection"])
+
+# %%
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
 # pick one CT_prime value (replace with what you want)
-ct_val = 1 # example
+# ct_val = 1 # example
 
 dfp = final_surge_df.copy()
-dfp = dfp[dfp['CT_prime'] == ct_val].copy()
-# dfp = dfp[dfp['Surge_Amplitude'] >= 0.1]
+# dfp = dfp[dfp['CT_prime'] == ct_val].copy()
+dfp = dfp[dfp['Surge_Amplitude'] == 0.1]
 # dfp = dfp[dfp['Frequency'] == 1.5]
-dfp = dfp[dfp['Time'] > 75]
-dfp = dfp[dfp['Time'] < 85]
+# dfp = dfp[dfp['Time'] > 75]
+# dfp = dfp[dfp['Time'] < 85]
 
 # If float matching is tricky, use this instead:
 # dfp = dfp[np.isclose(dfp['CT_prime'], ct_val, atol=1e-6)].copy()
 
 if dfp.empty:
-    print(f"No rows found for CT_prime = {ct_val}")
+    print(f"No rows found")
 else:
     # dfp['time'] = (dfp['Period']) + dfp['Phase']
 
     # Sort + optional averaging over duplicate (amp,freq,time)
-    dfp = dfp.sort_values(['Surge_Amplitude', 'Frequency', 'Period', 'Phase'])
+    dfp = dfp.sort_values(['CT_prime', 'Surge_Amplitude', 'Frequency', 'Period', 'Phase'])
     plot_df = (
-        dfp.groupby(['Surge_Amplitude', 'Frequency', 'Time', "Phase"], as_index=False)
+        dfp.groupby(['CT_prime', 'Surge_Amplitude', 'Frequency', 'Time', "Phase"], as_index=False)
            [['LES_CP', 'UMM_CP', 'CP_diff']]
            .mean()
     )
 
     # Long form for 3 side-by-side panels
     long_df = plot_df.melt(
-        id_vars=['Surge_Amplitude', 'Frequency', 'Time', "Phase"],
+        id_vars=['CT_prime', 'Surge_Amplitude', 'Frequency', 'Time', "Phase"],
         value_vars=['LES_CP', 'UMM_CP', 'CP_diff'],
         var_name='metric',
         value_name='value'
@@ -294,16 +355,75 @@ else:
         hue='Frequency',   # color
         kind='scatter',
         col='metric',
-        row = "Surge_Amplitude",
-        col_order=['LES_CP', 'UMM_CP'],
-        facet_kws={'sharey': False},
+        row = "CT_prime",
+        style = "CT_prime",
+        col_order=['LES_CP', 'CP_diff'],
+        facet_kws={'sharey': True},
         aspect=2,
         palette = "tab10"
     )
 
     g.set_axis_labels("Time (period + phase)", "Value")
-    g.fig.suptitle(f"CT_prime = {ct_val}", y=1.03)
+    # g.fig.suptitle(f"CT_prime = {ct_val}", y=1.03)
     plt.show()
+
+# %%
+ct_val = 1.0
+freq = 1.0
+
+dfp = final_surge_df[
+    np.isclose(final_surge_df["CT_prime"], ct_val) &
+    np.isclose(final_surge_df["Frequency"], freq)
+].copy()
+
+# Keep only paired LES/UMM observations
+dfp = dfp.dropna(subset=["LES_CP", "UMM_CP"])
+
+# Average at each physical time
+plot_df = (
+    dfp.groupby(
+        ["Surge_Amplitude", "Frequency", "Time"],
+        as_index=False
+    )
+    .agg(
+        LES_CP=("LES_CP", "mean"),
+        UMM_CP=("UMM_CP", "mean"),
+    )
+)
+
+# Calculate difference from the exact same aggregated observations
+plot_df["CP_diff"] = plot_df["LES_CP"] - plot_df["UMM_CP"]
+
+# Convert to long format
+long_df = plot_df.melt(
+    id_vars=["Surge_Amplitude", "Frequency", "Time"],
+    value_vars=["LES_CP", "UMM_CP", "CP_diff"],
+    var_name="metric",
+    value_name="value"
+)
+
+# %%
+long_df
+
+# %%
+sns.set_theme(style="whitegrid", context="talk")
+
+g = sns.relplot(
+    data=long_df,
+    x="Time",
+    y="value",
+    hue="Surge_Amplitude",
+    kind="line",
+    col="metric",
+    col_order=["LES_CP", "UMM_CP", "CP_diff"],
+    facet_kws={"sharey": True},
+    palette="tab10",
+    estimator=None,
+    errorbar=None,
+    sort=True,
+)
+
+plt.show()
 
 # %%
 # identify stationary rows
@@ -328,6 +448,9 @@ for col in ["LES_CP", "LES_CT", "UMM_CP", "UMM_CT"]:
 
 final_surge_df["CT_diff_norm"] = final_surge_df["LES_CT_norm"] - final_surge_df["UMM_CT_norm"]
 final_surge_df["CP_diff_norm"] = final_surge_df["LES_CP_norm"] - final_surge_df["UMM_CP_norm"]
+
+# %%
+final_surge_df[final_surge_df["Frequency"] == 3]
 
 
 # %%
@@ -503,13 +626,26 @@ def phase_average_periods_binned(df, nperiods=8, n_bins=100):
 # %%
 def apply_phase_binned_all_runs(df_all, nperiods=8, n_bins=100):
     out = []
-    for run_id, g in df_all.groupby("id", sort=True):
-        g = g.sort_values("Time").copy()   # important for correct period detection
+
+    group_cols = ["RunSource", "id"]
+
+    for run_key, g in df_all.groupby(group_cols, sort=True):
+        g = g.sort_values("Time").copy()
+
         try:
-            g_interp = phase_average_periods_binned(g, nperiods=nperiods, n_bins=n_bins)
+            g_interp = phase_average_periods_binned(
+                g,
+                nperiods=nperiods,
+                n_bins=n_bins
+            )
+
+            # Preserve the simulation folder identifier
+            g_interp["RunSource"] = g["RunSource"].iloc[0]
+
             out.append(g_interp)
+
         except Exception as e:
-            print(f"[skip] id={run_id}: {e}")
+            print(f"[skip] run={run_key}: {e}")
 
     if not out:
         return pd.DataFrame()
@@ -521,70 +657,70 @@ def apply_phase_binned_all_runs(df_all, nperiods=8, n_bins=100):
 df_interp_all = apply_phase_binned_all_runs(final_surge_df, nperiods=8, n_bins=100)
 
 # %%
-# import pandas as pd
-# import seaborn as sns
-# import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
 
-# # pick one CT_prime value (replace with what you want)
-# ct_val = 1 # example
+# pick one CT_prime value (replace with what you want)
+ct_val = 1 # example
 
-# dfp = df_interp_all.copy()
-# dfp = dfp[dfp['CT_prime'] == ct_val].copy()
-# # dfp = dfp[dfp['Surge_Amplitude'] >= 0.1]
-# dfp = dfp[dfp['Frequency'] == 0.25]
+dfp = df_interp_all.copy()
+dfp = dfp[dfp['CT_prime'] == ct_val].copy()
+# dfp = dfp[dfp['Surge_Amplitude'] >= 0.1]
+dfp = dfp[dfp['Frequency'] == 0.25]
 
-# # If float matching is tricky, use this instead:
-# # dfp = dfp[np.isclose(dfp['CT_prime'], ct_val, atol=1e-6)].copy()
+# If float matching is tricky, use this instead:
+# dfp = dfp[np.isclose(dfp['CT_prime'], ct_val, atol=1e-6)].copy()
 
-# if dfp.empty:
-#     print(f"No rows found for CT_prime = {ct_val}")
-# else:
-#     # Build continuous time = (Period-1) + Phase_norm
-#     phase_max = dfp['Phase'].max()
-#     if phase_max > 1.5:   # likely degrees
-#         dfp['Phase_norm'] = dfp['Phase'] / 360.0
-#     else:
-#         dfp['Phase_norm'] = dfp['Phase']
+if dfp.empty:
+    print(f"No rows found for CT_prime = {ct_val}")
+else:
+    # Build continuous time = (Period-1) + Phase_norm
+    phase_max = dfp['Phase'].max()
+    if phase_max > 1.5:   # likely degrees
+        dfp['Phase_norm'] = dfp['Phase'] / 360.0
+    else:
+        dfp['Phase_norm'] = dfp['Phase']
 
-#     if dfp['Period'].min() == 1:
-#         dfp['time'] = (dfp['Period'] - 1) + dfp['Phase_norm']
-#     else:
-#         dfp['time'] = dfp['Period'] + dfp['Phase_norm']
+    if dfp['Period'].min() == 1:
+        dfp['time'] = (dfp['Period'] - 1) + dfp['Phase_norm']
+    else:
+        dfp['time'] = dfp['Period'] + dfp['Phase_norm']
 
-#     # Sort + optional averaging over duplicate (amp,freq,time)
-#     dfp = dfp.sort_values(['Surge_Amplitude', 'Frequency', 'Period', 'Phase_norm'])
-#     plot_df = (
-#         dfp.groupby(['Surge_Amplitude', 'Frequency', 'time'], as_index=False)
-#            [['LES_CP', 'UMM_CP', 'CP_diff']]
-#            .mean()
-#     )
+    # Sort + optional averaging over duplicate (amp,freq,time)
+    dfp = dfp.sort_values(['Surge_Amplitude', 'Frequency', 'Period', 'Phase_norm'])
+    plot_df = (
+        dfp.groupby(['Surge_Amplitude', 'Frequency', 'time'], as_index=False)
+           [['LES_CP', 'UMM_CP', 'CP_diff']]
+           .mean()
+    )
 
-#     # Long form for 3 side-by-side panels
-#     long_df = plot_df.melt(
-#         id_vars=['Surge_Amplitude', 'Frequency', 'time'],
-#         value_vars=['LES_CP', 'UMM_CP', 'CP_diff'],
-#         var_name='metric',
-#         value_name='value'
-#     )
+    # Long form for 3 side-by-side panels
+    long_df = plot_df.melt(
+        id_vars=['Surge_Amplitude', 'Frequency', 'time'],
+        value_vars=['LES_CP', 'UMM_CP', 'CP_diff'],
+        var_name='metric',
+        value_name='value'
+    )
 
-#     sns.set_theme(style="whitegrid", context="talk")
-#     g = sns.relplot(
-#         data=long_df,
-#         x='time',
-#         y='value',
-#         hue='Surge_Amplitude',   # color
-#         style='Frequency',       # style
-#         kind='line',
-#         col='metric',
-#         col_order=['LES_CP', 'UMM_CP'],
-#         col_wrap = 1,
-#         facet_kws={'sharey': False},
-#         aspect=2  
-#     )
+    sns.set_theme(style="whitegrid", context="talk")
+    g = sns.relplot(
+        data=long_df,
+        x='time',
+        y='value',
+        hue='Surge_Amplitude',   # color
+        style='Frequency',       # style
+        kind='line',
+        col='metric',
+        col_order=['LES_CP', 'UMM_CP'],
+        col_wrap = 1,
+        facet_kws={'sharey': False},
+        aspect=2  
+    )
 
-#     g.set_axis_labels("Time (period + phase)", "Value")
-#     g.fig.suptitle(f"CT_prime = {ct_val}", y=1.03)
-#     plt.show()
+    g.set_axis_labels("Time (period + phase)", "Value")
+    g.fig.suptitle(f"CT_prime = {ct_val}", y=1.03)
+    plt.show()
 
 # %%
 case_cols = ['Surge_Amplitude', 'Frequency', 'CT_prime']
@@ -610,6 +746,9 @@ les_mean_ref = (
           'LES_CT_norm': 'LES_CT_norm_mean_ref',
       })
 )
+
+# %%
+les_mean_ref[les_mean_ref["Frequency"] == 3]
 
 # %%
 # --------------------------------------------
@@ -700,6 +839,66 @@ final_df = out[final_cols].sort_values(case_cols).reset_index(drop=True)
 print(final_df.head())
 
 # %%
+export_df = final_df.copy()
+export_df = final_df.rename(columns={
+    "CT_diff": "Diff_CT_mean",
+    "CP_diff": "Diff_CP_mean",
+    "CT_diff_percent": "Diff_CT_mean_percent",
+    "CP_diff_percent": "Diff_CP_mean_percent",
+    "diff_max_CT": "Diff_CT_max",
+    "diff_max_CP": "Diff_CP_max",
+    "diff_max_CT_percent": "Diff_CT_max_percent",
+    "diff_max_CP_percent": "Diff_CP_max_percent",
+})
+export_df = export_df[
+    [
+        "CT_prime",
+        "Surge_Amplitude",
+        "Frequency",
+        "Diff_CT_mean",
+        "Diff_CP_mean",
+        "Diff_CT_mean_percent",
+        "Diff_CP_mean_percent",
+        "Diff_CT_max",
+        "Diff_CP_max",
+        "Diff_CT_max_percent",
+        "Diff_CP_max_percent",
+    ]
+]
+# export_df = export_df[(export_df["CT_prime"] == 1) | (export_df["CT_prime"] == 2.33)]
+export_df.to_csv("export_df.csv", index=False)
+
+# %%
+export_df_norm = final_df.copy()
+export_df_norm = final_df.rename(columns={
+    "CT_diff_norm": "Diff_CT_mean",
+    "CP_diff_norm": "Diff_CP_mean",
+    "CT_diff_norm_percent": "Diff_CT_mean_percent",
+    "CP_diff_norm_percent": "Diff_CP_mean_percent",
+    "diff_max_CT_norm": "Diff_CT_max",
+    "diff_max_CP_norm": "Diff_CP_max",
+    "diff_max_CT_norm_percent": "Diff_CT_max_percent",
+    "diff_max_CP_norm_percent": "Diff_CP_max_percent",
+})
+export_df = export_df[
+    [
+        "CT_prime",
+        "Surge_Amplitude",
+        "Frequency",
+        "Diff_CT_mean",
+        "Diff_CP_mean",
+        "Diff_CT_mean_percent",
+        "Diff_CP_mean_percent",
+        "Diff_CT_max",
+        "Diff_CP_max",
+        "Diff_CT_max_percent",
+        "Diff_CP_max_percent",
+    ]
+]
+
+export_df_norm.to_csv("export_df_norm.csv", index=False)
+
+# %%
 import os
 import seaborn as sns
 import matplotlib.pyplot as plt
@@ -767,5 +966,11 @@ for ycol in metrics:
     plt.close(g.fig)
 
 print(f"Saved plots to: {outdir}")
+
+# %%
+outdir
+
+# %%
+plot_df[(plot_df["Surge_Amplitude"] == 0.05)]
 
 # %%

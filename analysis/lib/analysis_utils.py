@@ -241,16 +241,19 @@ def _parse_one_log(path):
 
     # the initial turbine location/speed are output during initialization
     # add in a TIDX and time to go with these (should be (0, 0))
-    dt = time[1] - time[0]
-    time = np.insert(time, 0, time[0] - dt)
-    tidx = np.insert(tidx, 0, tidx[0] - 1)
+    if len(time) > 2:
+        dt = time[1] - time[0]
+        time = np.insert(time, 0, time[0] - dt)
+        tidx = np.insert(tidx, 0, tidx[0] - 1)
     log["Time"] = time
     log["TIDX"] = tidx
 
     phase_bin_arr = np.asarray(log["phase_bin"])
     if phase_bin_arr.size != 0:
         phase_bin_arr = np.insert(phase_bin_arr, 0, 0.0)
-        log["phase_bin"] = phase_bin_arr
+    else:
+        phase_bin_arr = np.full(time.shape, np.nan)
+    log["phase_bin"] = phase_bin_arr
 
     with open(path, "r", errors="ignore") as f:
         txt = f.read(20000)
@@ -274,7 +277,7 @@ def _concat_logs_prefer_last(log_infos):
     # base run first, restart later
     log_infos = sorted(log_infos, key=lambda d: (d["is_restart"], d["first_tidx"], d["first_time"], d["job_id"]))
 
-    keys = ["Time", "TIDX", "tilt", "uturb", "delta", "phase"]
+    keys = ["Time", "TIDX", "tilt", "uturb", "delta", "phase", "phase_bin"]
     out = {
         k: np.concatenate([np.asarray(info["log"][k]) for info in log_infos if np.asarray(info["log"][k]).size > 0])
            if any(np.asarray(info["log"][k]).size > 0 for info in log_infos) else np.array([])

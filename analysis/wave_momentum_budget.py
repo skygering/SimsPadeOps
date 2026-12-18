@@ -571,6 +571,7 @@ def plot_phase_streamwise(
     z_value = 0,
     D=1,
     U_h=1,
+    key = "velocity",
     color_mode="deficit",
     color_limits=(-0.5, 0.5),
     cmap="RdBu_r",
@@ -629,6 +630,7 @@ def plot_phase_streamwise(
         sharex=True,
         sharey=True,
         constrained_layout=True,
+        dpi = 300
     )
 
     axes_flat = axes.ravel()
@@ -647,7 +649,7 @@ def plot_phase_streamwise(
 
         # Retrieve phase-averaged fields.
         vals = sim.slice(
-            budget_terms=["ubar", "vbar", "wbar"],
+            budget_terms=["ubar", "vbar", "wbar", "pbar"],
             phase=phase,
             xlim=lims["xlim"],
             ylim=lims["ylim"],
@@ -661,6 +663,7 @@ def plot_phase_streamwise(
         u = np.asarray(vals["ubar"]) - uturb
         v = np.asarray(vals["vbar"])
         w = np.asarray(vals["wbar"])
+        p = np.asarray(vals["pbar"])
 
         # Select the nearest available z plane.
         iz = np.argmin(np.abs(z - z_value))
@@ -673,18 +676,22 @@ def plot_phase_streamwise(
         u_p = u[:, :, iz]
         v_p = v[:, :, iz]
         w_p = w[:, :, iz]
+        p_p = p[:, :, iz]
 
         # Streamwise velocity is the background contour field.
-        if color_mode == "deficit":
-            c_p = (u_p - U_h) / U_h
-        elif color_mode == "normalized":
-            c_p = u_p / U_h
-        elif color_mode == "raw":
-            c_p = u_p
-        else:
-            raise ValueError(
-                "color_mode must be 'deficit', 'normalized', or 'raw'."
-            )
+        if key == "velocity":
+            if color_mode == "deficit":
+                c_p = (u_p - U_h) / U_h
+            elif color_mode == "normalized":
+                c_p = u_p / U_h
+            elif color_mode == "raw":
+                c_p = u_p
+            else:
+                raise ValueError(
+                    "color_mode must be 'deficit', 'normalized', or 'raw'."
+                )
+        elif key == "pressure":
+            c_p = p_p
 
         cf = ax.contourf(
             X,
@@ -696,48 +703,49 @@ def plot_phase_streamwise(
         )
         contour_handles.append(cf)
 
-        # ----------------------------------------------------------
-        # Quiver: thin arrows, with negligible vectors suppressed.
-        # ----------------------------------------------------------
-        Xs = X[::stride, ::stride]
-        Ys = Y[::stride, ::stride]
+        if key == "velocity":
+            # ----------------------------------------------------------
+            # Quiver: thin arrows, with negligible vectors suppressed.
+            # ----------------------------------------------------------
+            Xs = X[::stride, ::stride]
+            Ys = Y[::stride, ::stride]
 
-        # Dimensionless in-plane velocity components.
-        Vs = v_p[::stride, ::stride] / U_h
-        Ws = w_p[::stride, ::stride] / U_h
+            # Dimensionless in-plane velocity components.
+            Vs = v_p[::stride, ::stride] / U_h
+            Ws = w_p[::stride, ::stride] / U_h
 
-        # Cross-plane velocity magnitude.
-        # speed = np.hypot(Vs, Ws)
+            # Cross-plane velocity magnitude.
+            # speed = np.hypot(Vs, Ws)
 
-        # Remove nonfinite and negligible vectors BEFORE plotting.
-        # This prevents near-zero vectors from appearing as dots.
-        valid = (
-            np.isfinite(Xs)
-            & np.isfinite(Ys)
-            & np.isfinite(Vs)
-            & np.isfinite(Ws)
-            & (np.abs(Vs) >= vector_min)
-        )
-
-        if np.any(valid):
-            ax.quiver(
-                Xs[valid],
-                Ys[valid],
-                np.zeros_like(Xs[valid]),
-                Vs[valid],
-                color="k",
-                angles="xy",
-                scale_units="xy",
-                scale=quiver_scale,
-                pivot="mid",
-                units="width",
-                width=quiver_width,
-                headwidth=3.5,
-                headlength=4.0,
-                headaxislength=3.5,
-                minlength=0,
-                minshaft=1.0,
+            # Remove nonfinite and negligible vectors BEFORE plotting.
+            # This prevents near-zero vectors from appearing as dots.
+            valid = (
+                np.isfinite(Xs)
+                & np.isfinite(Ys)
+                & np.isfinite(Vs)
+                & np.isfinite(Ws)
+                & (np.abs(Vs) >= vector_min)
             )
+
+            if np.any(valid):
+                ax.quiver(
+                    Xs[valid],
+                    Ys[valid],
+                    np.zeros_like(Xs[valid]),
+                    Vs[valid],
+                    color="k",
+                    angles="xy",
+                    scale_units="xy",
+                    scale=quiver_scale,
+                    pivot="mid",
+                    units="width",
+                    width=quiver_width,
+                    headwidth=3.5,
+                    headlength=4.0,
+                    headaxislength=3.5,
+                    minlength=0,
+                    minshaft=1.0,
+                )
 
         ax.set_title(rf"$\phi = {float(phase):.1f}$")
         ax.set_aspect("equal", adjustable="box")
@@ -771,12 +779,15 @@ def plot_phase_streamwise(
         shrink=0.9,
     )
 
-    if color_mode == "deficit":
-        cbar.set_label(r"$(\bar{u}-U_h)/U_h$ [-]")
-    elif color_mode == "normalized":
-        cbar.set_label(r"$\bar{u}/U_h$ [-]")
-    else:
-        cbar.set_label(r"$\bar{u}$")
+    if key == "velocity":
+        if color_mode == "deficit":
+            cbar.set_label(r"$(\bar{u}-U_h)/U_h$ [-]")
+        elif color_mode == "normalized":
+            cbar.set_label(r"$\bar{u}/U_h$ [-]")
+        else:
+            cbar.set_label(r"$\bar{u}$")
+    elif key == "pressure":
+        cbar.set_label(r"$\bar{P}$")
 
     return fig, axes
 
@@ -1005,13 +1016,23 @@ def plot_phase_cross_sections(
 # %%
 fig, axes = plot_phase_streamwise(
     sim=sim, phases = phases, motion = motion,
-    lims=dict(xlim=(-1, 3), ylim=(-1.5, 1.5), zlim=(-1.5, 1.5)),
+    lims=dict(xlim=(-1, 7), ylim=(-2, 2), zlim=(-2, 2)),
     color_mode="deficit",
     color_limits=(-0.3, 0.3),
     quiver_stride=3,
     quiver_scale=1,
     quiver_width=0.2,
     vector_min=0.075,
+    ground_frame=True,
+)
+
+plt.show()
+
+# %%
+fig, axes = plot_phase_streamwise(
+    sim=sim, phases = phases, motion = motion,
+    lims=dict(xlim=(-1, 7), ylim=(-1.5, 1.5), zlim=(-2, 2)),
+    key = "pressure",
 )
 
 plt.show()

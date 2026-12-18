@@ -796,10 +796,10 @@ M_inv = np.array(1 + (Ct_prime * filterwidth) / (2 * np.sqrt(3 * np.pi)))
 
 # %%
 surge_run_id = 1
-steady_run_id = 2
+steady_run_id = 6
 
 # %%
-sim_folder =  os.path.join(au.DATA_PATH, "F_0030_SU_Files/")
+sim_folder =  os.path.join(au.DATA_PATH, "F_0042_SU_Files/")
 surge_run_folder = au.get_run_folder(sim_folder, surge_run_id)
 surge_sim = pio.BudgetIO(surge_run_folder, padeops=True, runid=surge_run_id, normalize_origin="turbine")
 surge_data = pd.DataFrame(au.load_simulation_timeseries(surge_run_folder, "000" + str(surge_run_id), f, spinup_time=75))
@@ -819,9 +819,9 @@ motion = surge_data.groupby("PhaseBin", sort=True).agg(
 phases = motion.index.to_numpy(dtype=float)
 
 # %%
-x_bounds = (-4.5, 2.5)
-y_bounds = (-2.0, 2.0)
-z_bounds = (-2.0, 2.0)
+x_bounds = (-9.5, 12.5)
+y_bounds = (-1.25, 1.25)
+z_bounds = (-1.25, 1.25)
 
 # %%
 phase = 0.5
@@ -957,7 +957,7 @@ def sweep_xmax(sim, phase_list, xmax_values, x_min, y_bounds, z_bounds,
     return pd.DataFrame(rows)
 
 
-xmax_values = np.arange(1.0, 8.01, 0.5)   # user-defined; must stay inside the domain
+xmax_values = np.arange(1.0, 12.01, 0.5)   # user-defined; must stay inside the domain
 x_min = x_bounds[0]
 
 surge_cache, steady_cache = "cv_sweep_surge.csv", "cv_sweep_steady.csv"
@@ -977,7 +977,7 @@ else:
     steady_df.to_csv(steady_cache, index=False)
 
 # %%
-surge_df
+x_min
 
 
 # %%
@@ -1100,35 +1100,340 @@ def to_uinf_norm(df, motion):
     return out
 
 
-def plot_budget_vs_phase_limits(surge_df, xmax, steady_df, motion,
-                                umm_ref=None, umm_x0=None, keys=LINE_KEYS):
-    d = to_uinf_norm(surge_df[np.isclose(surge_df["xmax"], xmax)], motion)
-    d = d.sort_values("phase")
-    s = steady_df[np.isclose(steady_df["xmax"], xmax)].iloc[0]
-    near_x0 = umm_x0 is not None and abs(xmax - umm_x0) < 0.5
+# def plot_budget_vs_phase_limits(surge_df, xmax, steady_df, motion,
+#                                 umm_ref=None, umm_x0=None, keys=LINE_KEYS):
+#     d = to_uinf_norm(surge_df[np.isclose(surge_df["xmax"], xmax)], motion)
+#     d = d.sort_values("phase")
+#     s = steady_df[np.isclose(steady_df["xmax"], xmax)].iloc[0]
+#     near_x0 = umm_x0 is not None and abs(xmax - umm_x0) < 0.5
 
-    fig, axes = _term_panels(keys)
-    for ax, k in zip(axes, keys):
-        ax.plot(d["phase"], d[k], "-o", color=TERM_META[k][1], ms=4,
-                label="Surge LES")
-        ax.axhline(s[k], color="0.3", ls="--", label="Steady LES")
-        ax.plot(d["phase"], s[k] * d["qs_fac"], ":", color="0.3", lw=2,
-                label=r"Quasi-Steady $LES \times(U_rel/U_\infty)^2$ ")
-        if umm_ref is not None and k in umm_ref and (k == "actuator" or near_x0):
-            ax.plot(d["phase"], umm_ref[k] * d["qs_fac"], ":", color="crimson",
-                    lw=1.8, label="UMM Turbine (quasi-steady)")
+#     fig, axes = _term_panels(keys)
+#     for ax, k in zip(axes, keys):
+#         ax.plot(d["phase"], d[k], "-o", color=TERM_META[k][1], ms=4,
+#                 label="Surge LES")
+#         ax.axhline(s[k], color="0.3", ls="--", label="Steady LES")
+#         ax.plot(d["phase"], s[k] * d["qs_fac"], ":", color="0.3", lw=2,
+#                 label=r"Quasi-Steady $LES \times(U_rel/U_\infty)^2$ ")
+#         if umm_ref is not None and k in umm_ref and (k == "actuator" or near_x0):
+#             ax.plot(d["phase"], umm_ref[k] * d["qs_fac"], ":", color="crimson",
+#                     lw=1.8, label="UMM Turbine (quasi-steady)")
 
-    return _finish_panels(
-        fig, axes, keys, "Phase",
-        rf"Budget vs. phase, $x_{{max}}/D$ = {xmax}, normalized by "
-        r"$\frac{1}{2}\rho C_T' A U_\infty^2$")
+#     return _finish_panels(
+#         fig, axes, keys, "Phase",
+#         rf"Budget vs. phase, $x_{{max}}/D$ = {xmax}, normalized by "
+#         r"$\frac{1}{2}\rho C_T' A U_\infty^2$")
 
 
-plot_budget_vs_phase_limits(surge_at_x, xmax_user, steady_at_x, motion,
-                            umm_ref, umm_x0)
+# plot_budget_vs_phase_limits(surge_at_x, xmax_user, steady_at_x, motion,
+#                             umm_ref, umm_x0)
 
 # %%
-surge_df
+
+def plot_budget_vs_phase_limits(
+    surge_df,
+    xmax_values,
+    steady_df,
+    motion,
+    umm_ref=None,
+    umm_x0=None,
+    keys=LINE_KEYS,
+    show_steady=True,
+    show_quasi_steady=True,
+    xmax_linestyles=None,
+):
+    """
+    Budget terms vs. phase, with one row per xmax value.
+
+    Columns identify budget terms.
+    Rows identify xmax values.
+
+    Color identifies the budget term:
+        Surge LES        : TERM_META[k][1]
+        Steady LES       : gray
+        Quasi-steady LES : term color, dash-dot
+        UMM turbine      : crimson
+
+    Actuator forcing is sign-reversed to represent the force of
+    the fluid on the turbine (conventional positive thrust).
+    """
+
+    # ---------------------------------------------------------
+    # Input handling: actuator first
+    # ---------------------------------------------------------
+    if np.isscalar(xmax_values):
+        xmax_values = [float(xmax_values)]
+    else:
+        xmax_values = list(
+            dict.fromkeys(float(x) for x in xmax_values)
+        )
+
+    keys = list(keys)
+    if "actuator" in keys:
+        keys = ["actuator"] + [
+            k for k in keys if k != "actuator"
+        ]
+
+    colors = {
+        "steady": "0.45",
+        "quasi_steady": "black",
+        "umm": "crimson",
+    }
+
+    # ---------------------------------------------------------
+    # Assign line styles to xmax values
+    # ---------------------------------------------------------
+    default_linestyles = [
+        "-",
+        "--",
+        "-.",
+        ":",
+        (0, (5, 1)),
+        (0, (3, 1, 1, 1)),
+        (0, (1, 1)),
+        (0, (5, 1, 1, 1, 1, 1)),
+    ]
+
+    if xmax_linestyles is None:
+        xmax_linestyles = {
+            xm: default_linestyles[i % len(default_linestyles)]
+            for i, xm in enumerate(xmax_values)
+        }
+
+    # ---------------------------------------------------------
+    # Figure and axes: one row per xmax, one column per term
+    # ---------------------------------------------------------
+    fig, axes = plt.subplots(
+        len(xmax_values),
+        len(keys),
+        figsize=(3.6 * len(keys), 3.8 * len(xmax_values)),
+        sharex=True,
+        sharey=True,
+        squeeze=False,
+    )
+
+    has_umm = False
+
+    THRUST_SIGN = {
+        "actuator": -1.0,
+        "storage": -1.0,
+        "adv_total": -1.0,
+        "p_net": 1.0,
+        "rey_total": 1.0,
+        "sgs_total": 1.0,
+        "residual": 1.0,
+    }
+
+    # ---------------------------------------------------------
+    # Plot each xmax on its own row
+    # ---------------------------------------------------------
+    for i, xmax in enumerate(xmax_values):
+
+        # Surge LES
+        d = surge_df[np.isclose(surge_df["xmax"], xmax)]
+        d = to_uinf_norm(d, motion).sort_values("phase")
+
+        # Corresponding steady LES reference
+        s = None
+        if steady_df is not None:
+            s_sub = steady_df[
+                np.isclose(steady_df["xmax"], xmax)
+            ]
+            if not s_sub.empty:
+                s = s_sub.iloc[0]
+
+        # UMM reference location condition
+        near_x0 = (
+            umm_x0 is not None
+            and abs(xmax - umm_x0) < 0.5
+        )
+
+        for j, k in enumerate(keys):
+
+            ax = axes[i, j]
+            term_sign = THRUST_SIGN.get(k, 1.0)
+
+            # Surge LES
+            ax.plot(
+                d["phase"],
+                term_sign * d[k],
+                color=TERM_META[k][1],
+                linestyle="-",
+                marker="o",
+                ms=5,
+                lw=2.5,
+            )
+
+            # Steady LES
+            if show_steady and s is not None:
+                ax.axhline(
+                    term_sign * s[k],
+                    color=colors["steady"],
+                    linestyle="-",
+                    lw=2.5,
+                )
+
+            # Quasi-steady LES
+            if show_quasi_steady and s is not None:
+                ax.plot(
+                    d["phase"],
+                    term_sign * s[k] * d["qs_fac"],
+                    color=TERM_META[k][1],
+                    linestyle="-.",
+                    lw=2.5,
+                )
+
+            # Quasi-steady UMM turbine reference
+            if (
+                umm_ref is not None
+                and k in umm_ref
+                and (k == "actuator" or near_x0)
+            ):
+                ax.plot(
+                    d["phase"],
+                    term_sign * umm_ref[k] * d["qs_fac"],
+                    color=colors["umm"],
+                    linestyle="dotted",
+                    lw=3,
+                )
+                has_umm = True
+
+    # ---------------------------------------------------------
+    # Panel formatting
+    # ---------------------------------------------------------
+    for i, xmax in enumerate(xmax_values):
+        for j, k in enumerate(keys):
+
+            ax = axes[i, j]
+
+            ax.axhline(
+                0,
+                color="k",
+                linewidth=1.5,
+                alpha=0.3,
+            )
+
+            # Column titles
+            if i == 0:
+                ax.set_title(
+                    TERM_META[k][0].replace("\n", " "),
+                    fontsize=18,
+                    pad=10,
+                )
+
+            # Row labels
+            if j == 0:
+                ax.set_ylabel(
+                    rf"$x_{{max}}/D = {xmax:g}$",
+                    fontsize=17,
+                )
+
+            ax.grid(alpha=0.3)
+
+            ax.tick_params(
+                axis="both",
+                which="major",
+                labelsize=18,
+                length=5,
+                width=1.2,
+            )
+
+            for spine in ax.spines.values():
+                spine.set_linewidth(1.1)
+
+    fig.supxlabel(
+        "Phase",
+        fontsize=18,
+        y=0.10,
+    )
+
+    # ---------------------------------------------------------
+    # Legend
+    # ---------------------------------------------------------
+    comparison_handles = [
+        Line2D(
+            [0], [0],
+            color=TERM_META["actuator"][1],
+            linestyle="-",
+            marker="o",
+            linewidth=2.0,
+            label="Surging LES",
+        )
+    ]
+
+    if show_steady and steady_df is not None:
+        comparison_handles.append(
+            Line2D(
+                [0], [0],
+                color=TERM_META["actuator"][1],
+                linestyle="-",
+                linewidth=2.0,
+                label="Steady LES",
+            )
+        )
+
+    if show_quasi_steady and steady_df is not None:
+        comparison_handles.append(
+            Line2D(
+                [0], [0],
+                color=TERM_META["actuator"][1],
+                linestyle="-.",
+                linewidth=2.0,
+                label="Quasi-steady LES",
+            )
+        )
+
+    if has_umm:
+        comparison_handles.append(
+            Line2D(
+                [0], [0],
+                color=colors["umm"],
+                linestyle="dotted",
+                linewidth=2.0,
+                label="UMM Turbine",
+            )
+        )
+
+    handles = comparison_handles
+
+    # ---------------------------------------------------------
+    # Legend placement and sizing
+    # ---------------------------------------------------------
+    ncol = min(6, len(handles))
+    nrows = int(np.ceil(len(handles) / ncol))
+    bottom = 0.08 + 0.035 * nrows
+
+    fig.tight_layout(rect=(0, bottom, 1, 0.98))
+
+    fig.legend(
+        handles=handles,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.05),
+        ncol=ncol,
+        fontsize=18,
+        handlelength=2.8,
+        columnspacing=1.5,
+        labelspacing=0.8,
+        frameon=False,
+    )
+
+    return fig
+
+
+# %%
+keys = list(LINE_KEYS)
+keys = ["actuator"] + [k for k in keys if k != "actuator"]
+
+plot_budget_vs_phase_limits(
+    surge_df,
+    [2, 3, 4, 6, 8, 10, 12],
+    steady_df,
+    motion,
+    umm_ref,
+    umm_x0 = umm_x0,
+    show_steady = True,
+    show_quasi_steady = True,
+    keys = keys,
+)
 
 # %%
 F_inf = 0.5 * Ct_prime * rho * A * UInf**2
@@ -1309,6 +1614,868 @@ xmax_user = 2.0
 dev_user = thrust_deviation(ddf, xmax_user)
 print("closure check:", dev_user["check"].abs().max())
 plot_thrust_deviation(dev_user, xmax_user)
+
+
+# %%
+def has_field(data, key):
+    labels = data.columns if isinstance(data, pd.DataFrame) else data.index
+    return key in labels
+
+
+def direct_thrust(data):
+    if has_field(data, "thrust_direct"):
+        return data["thrust_direct"]
+
+    elif has_field(data, "actuator"):
+        return -data["actuator"]
+
+    elif has_field(data, "actuator_force"):
+        return -data["actuator_force"]
+
+    raise KeyError(
+        "No actuator thrust column found. Available columns: "
+        f"{list(data.columns) if isinstance(data, pd.DataFrame) else list(data.index)}"
+    )
+
+
+def frame_acceleration_lhs(data):
+    if has_field(data, "frame_acceleration_lhs"):
+        return data["frame_acceleration_lhs"]
+
+    elif has_field(data, "frame_acceleration"):
+        return -data["frame_acceleration"]
+
+    return 0.0
+
+
+# %%
+CONTRIB = {
+    "Storage": "tab:blue",
+    "Advection": "tab:orange",
+    "Pressure": "tab:green",
+    "SGS stress": "saddlebrown",
+    "Reynolds stress": "hotpink",
+    "Residual": "black",
+}
+
+THRUST_TERMS = {
+    "Storage": ("storage", -1.0),
+    "Advection": ("adv_total", -1.0),
+    "Pressure": ("p_net", 1.0),
+    "SGS stress": ("sgs_total", 1.0),
+    "Reynolds stress": ("rey_total", 1.0),
+    "Residual": ("residual", 1.0),
+}
+
+
+def thrust_deviation(surge_df, steady_df, motion, xmax):
+    """
+    Contributions to Delta T = T_surge - T_QS.
+
+    Uses exactly the same normalization, steady reference, and
+    quasi-steady scaling as plot_budget_vs_phase_limits.
+
+    Returns six thrust contributions and total actuator Delta T.
+    """
+
+    # Phase-resolved surge LES
+    d = surge_df[np.isclose(surge_df["xmax"], xmax)]
+
+    if d.empty:
+        raise ValueError(f"No surge data found for xmax={xmax}")
+
+    d = to_uinf_norm(d, motion).sort_values("phase").reset_index(drop=True)
+
+    # Corresponding steady LES reference
+    s_sub = steady_df[np.isclose(steady_df["xmax"], xmax)]
+
+    if s_sub.empty:
+        raise ValueError(f"No steady reference found for xmax={xmax}")
+
+    s = s_sub.iloc[0]
+
+    # Same QS factor used in the line plots
+    fac = d["qs_fac"].to_numpy()
+
+    out = d[["phase"]].copy()
+
+    # ---------------------------------------------------------
+    # Total thrust difference: reverse actuator forcing
+    # ---------------------------------------------------------
+    out["dT"] = -(
+        d["actuator"].to_numpy()
+        - s["actuator"] * fac
+    )
+
+    # ---------------------------------------------------------
+    # Six individual thrust contributions
+    # ---------------------------------------------------------
+    for label, (key, sign) in THRUST_TERMS.items():
+
+        out[label] = sign * (
+            d[key].to_numpy()
+            - s[key] * fac
+        )
+
+    # ---------------------------------------------------------
+    # Closure check
+    # ---------------------------------------------------------
+    out["check"] = out[list(THRUST_TERMS)].sum(axis=1) - out["dT"]
+
+    return out
+
+
+# %%
+def plot_thrust_deviation(dev, xmax, hide_zero=True):
+
+    ph = dev["phase"].to_numpy()
+
+    fig, ax = plt.subplots(figsize=(12, 5.5), dpi=120)
+
+    pos = np.zeros(len(ph))
+    neg = np.zeros(len(ph))
+
+    # Bar width based on phase spacing
+    unique_phases = np.sort(np.unique(ph))
+    width = (
+        0.85 * np.min(np.diff(unique_phases))
+        if len(unique_phases) > 1 else 0.07
+    )
+
+    # ---------------------------------------------------------
+    # Stacked contributions
+    # ---------------------------------------------------------
+    for label, color in CONTRIB.items():
+
+        values = dev[label].to_numpy()
+
+        if hide_zero and (
+            not np.any(np.isfinite(values))
+            or np.nanmax(np.abs(values)) < 1e-10
+        ):
+            continue
+
+        bottom = np.where(values >= 0, pos, neg)
+
+        ax.bar(
+            ph,
+            values,
+            width,
+            bottom=bottom,
+            color=color,
+            edgecolor="none",
+            label=label,
+            zorder=2,
+        )
+
+        pos += np.clip(values, 0, None)
+        neg += np.clip(values, None, 0)
+
+    # ---------------------------------------------------------
+    # Total thrust difference
+    # ---------------------------------------------------------
+    ax.plot(
+        ph,
+        dev["dT"],
+        "k-o",
+        lw=2.2,
+        ms=4,
+        label=r"$\Delta T = T_{\mathrm{LES}} - T_{\mathrm{QS}}$",
+        zorder=5,
+    )
+
+    ax.axhline(0, color="k", lw=0.8)
+
+    # ---------------------------------------------------------
+    # Formatting
+    # ---------------------------------------------------------
+    ax.set_xlabel("Phase", fontsize=16)
+
+    ax.set_ylabel(
+        r"Contribution to $\Delta T\,/\,"
+        r"\left(\frac{1}{2}\rho C_T' A U_\infty^2\right)$",
+        fontsize=15,
+    )
+
+    ax.set_title(
+        rf"Contributions to quasi-steady thrust error, "
+        rf"$x_{{max}}/D = {xmax:g}$",
+        fontsize=17,
+        pad=12,
+    )
+
+    ax.tick_params(
+        axis="both",
+        labelsize=13,
+        length=5,
+        width=1.2,
+    )
+
+    ax.grid(axis="y", alpha=0.3, zorder=0)
+
+    for spine in ax.spines.values():
+        spine.set_linewidth(1.1)
+
+    ax.legend(
+        fontsize=12,
+        ncol=4,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.17),
+        frameon=False,
+        handlelength=1.5,
+        columnspacing=1.5,
+    )
+
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+
+    return fig, ax
+
+
+# %%
+xmax_user = 5.0
+
+dev_user = thrust_deviation(
+    surge_df,
+    steady_df,
+    motion,
+    xmax_user,
+)
+
+print("Maximum closure error:", dev_user["check"].abs().max())
+
+fig, ax = plot_thrust_deviation(dev_user, xmax_user)
+
+
+# %%
+def local_momentum_budget_fields(
+    vals,
+    x, y, z,
+    uturb,
+    aturb,
+    ground_frame=False,
+    storage_key="uStor",
+    sgs_keys=("tau11", "tau12", "tau13"),
+    Ro=None,
+    latitude=45.0,
+    G_y=0.0,
+    rho=1.0,
+):
+    """
+    Calculate local x-momentum budget fields.
+
+    All returned fields have dimensions (x, y, z).
+
+    Ground-frame terms are used when ground_frame=True.
+    Otherwise, terms are expressed in the turbine frame,
+    consistent with x_momentum_conservation_cv(frame="turbine").
+    """
+
+    u = np.asarray(vals["ubar"])
+    v = np.asarray(vals["vbar"])
+    w = np.asarray(vals["wbar"])
+
+    p = np.asarray(vals["pbar"])
+    fx = np.asarray(vals["xAD"])
+
+    # Resolved Reynolds stresses about the phase mean.
+    uu = np.asarray(vals["uu"])
+    uv = np.asarray(vals["uv"])
+    uw = np.asarray(vals["uw"])
+
+    # SGS stresses.
+    tau11 = np.asarray(vals[sgs_keys[0]])
+    tau12 = np.asarray(vals[sgs_keys[1]])
+    tau13 = np.asarray(vals[sgs_keys[2]])
+
+    # Eulerian storage.
+    du_dt = np.asarray(vals[storage_key])
+
+    # Frame velocity and acceleration.
+    if ground_frame:
+        uturb = 0.0
+        aturb = 0.0
+
+    # ---------------------------------------------------------
+    # Derivatives
+    # ---------------------------------------------------------
+    def dx(q):
+        return np.gradient(q, x, axis=0, edge_order=2)
+
+    def dy(q):
+        return np.gradient(q, y, axis=1, edge_order=2)
+
+    def dz(q):
+        return np.gradient(q, z, axis=2, edge_order=2)
+
+    # ---------------------------------------------------------
+    # I. Storage
+    # ---------------------------------------------------------
+    storage_time = du_dt
+    storage_motion = uturb * dx(u)
+
+    # Separate acceleration terms, consistent with the CV budget.
+    storage_acc = -aturb * np.ones_like(u)
+    frame_acc = +aturb * np.ones_like(u)
+
+    storage = storage_time + storage_motion
+
+    # ---------------------------------------------------------
+    # II. Mean advection
+    # ---------------------------------------------------------
+    ur = u - uturb
+
+    adv_x = dx(ur**2)
+    adv_y = dy(ur * v)
+    adv_z = dz(ur * w)
+
+    adv_total = adv_x + adv_y + adv_z
+
+    # ---------------------------------------------------------
+    # III. Pressure force
+    # ---------------------------------------------------------
+    pressure = -dx(p)
+
+    # ---------------------------------------------------------
+    # IV. Resolved Reynolds stress force
+    # ---------------------------------------------------------
+    rey_x = -dx(uu)
+    rey_y = -dy(uv)
+    rey_z = -dz(uw)
+
+    rey_total = rey_x + rey_y + rey_z
+
+    # ---------------------------------------------------------
+    # V. SGS stress force
+    # ---------------------------------------------------------
+    sgs_x = -dx(tau11)
+    sgs_y = -dy(tau12)
+    sgs_z = -dz(tau13)
+
+    sgs_total = sgs_x + sgs_y + sgs_z
+
+    # ---------------------------------------------------------
+    # VI. Actuator force
+    # ---------------------------------------------------------
+    actuator = fx
+
+    # ---------------------------------------------------------
+    # VII. Coriolis force
+    # ---------------------------------------------------------
+    if Ro is not None:
+        f_hat = 2.0 * np.sin(np.deg2rad(latitude)) / Ro
+        coriolis = rho * f_hat * (v - G_y)
+    else:
+        coriolis = np.zeros_like(u)
+
+    # ---------------------------------------------------------
+    # VIII. Residual
+    # ---------------------------------------------------------
+    lhs = (
+        storage_time
+        + storage_motion
+        + storage_acc
+        + frame_acc
+        + adv_total
+    )
+
+    rhs = (
+        pressure
+        + rey_total
+        + sgs_total
+        + actuator
+        + coriolis
+    )
+
+    residual = lhs - rhs
+
+    return {
+        # Velocity and pressure
+        "velocity": ur,
+        "pbar": p,
+
+        # Storage
+        "storage": storage,
+        "storage_time": storage_time,
+        "storage_motion": storage_motion,
+        "storage_acc": storage_acc,
+        "frame_acc": frame_acc,
+
+        # Advection
+        "adv_x": adv_x,
+        "adv_y": adv_y,
+        "adv_z": adv_z,
+        "adv_total": adv_total,
+        "advection": adv_total,
+
+        # Pressure
+        "pressure": pressure,
+        "p_net": pressure,
+        "pressure_force": pressure,
+
+        # Reynolds stresses
+        "rey_x": rey_x,
+        "rey_y": rey_y,
+        "rey_z": rey_z,
+        "rey_total": rey_total,
+        "reynolds": rey_total,
+
+        # SGS stresses
+        "sgs_x": sgs_x,
+        "sgs_y": sgs_y,
+        "sgs_z": sgs_z,
+        "sgs_total": sgs_total,
+        "sgs": sgs_total,
+
+        # Actuator and other forcing
+        "actuator": actuator,
+        "actuator_force": actuator,
+        "coriolis": coriolis,
+
+        # Closure
+        "residual": residual,
+    }
+
+def plot_phase_streamwise(
+    sim,
+    phases,
+    motion,
+    *,
+    lims,
+    ground_frame=False,
+    z_value=0,
+    D=1,
+    U_h=1,
+    key="storage",
+    storage_key="uStor",
+    sgs_keys=("tau11", "tau12", "tau13"),
+    color_mode="deficit",
+    color_limits=None,
+    cmap="RdBu_r",
+    nlevels=31,
+    show_quiver=True,
+    quiver_stride=8,
+    quiver_scale=0.05,
+    quiver_width=0.003,
+    vector_min=0.01,
+    Ro=None,
+    latitude=45.0,
+    G_y=0.0,
+    rho=1.0,
+    figsize=None,
+):
+    """
+    Plot phase-conditioned x-y fields at a specified z plane.
+
+    Parameters
+    ----------
+    key : str or list
+        Budget field(s) to plot.
+
+        Available keys include:
+            "storage", "storage_time", "storage_motion",
+            "storage_acc", "frame_acc",
+            "adv_x", "adv_y", "adv_z", "adv_total",
+            "p_net",
+            "rey_x", "rey_y", "rey_z", "rey_total",
+            "sgs_x", "sgs_y", "sgs_z", "sgs_total",
+            "actuator", "coriolis", "residual".
+
+        Also supports:
+            "velocity" : streamwise velocity
+            "pbar"     : raw phase-averaged pressure
+
+        Passing multiple keys creates one figure per term.
+
+    lims : dict
+        Turbine-relative coordinate bounds:
+            {"xlim": (...), "ylim": (...), "zlim": (...)}
+
+    ground_frame : bool
+        True  : ground-frame Eulerian budget.
+        False : turbine-frame budget, matching the CV calculations.
+
+    color_limits : tuple, dict, or None
+        Tuple: common color limits for all plotted terms.
+        Dict: individual limits, indexed by budget key.
+        None: automatically determine symmetric limits for each term,
+              shared across all phases.
+
+    Returns
+    -------
+    If key is a string:
+        fig, axes
+
+    If key is a list:
+        Dictionary {key: (fig, axes)}.
+    """
+
+    # ---------------------------------------------------------
+    # Input handling
+    # ---------------------------------------------------------
+    single_key = isinstance(key, str)
+    keys = [key] if single_key else list(key)
+
+    frame_label = "Ground" if ground_frame else "Turbine"
+
+    term_titles = {
+        "velocity": "Streamwise velocity",
+        "pbar": "Pressure",
+
+        "storage": "Storage",
+        "storage_time": "Eulerian storage",
+        "storage_motion": "Coordinate motion",
+        "storage_acc": "Storage acceleration",
+        "frame_acc": "Frame acceleration",
+
+        "adv_x": "Mean advection x",
+        "adv_y": "Mean advection y",
+        "adv_z": "Mean advection z",
+        "adv_total": "Mean advection",
+
+        "pressure": "Pressure force",
+        "p_net": "Pressure force",
+
+        "rey_x": "Reynolds stress x",
+        "rey_y": "Reynolds stress y",
+        "rey_z": "Reynolds stress z",
+        "rey_total": "Reynolds stress",
+
+        "sgs_x": "SGS stress x",
+        "sgs_y": "SGS stress y",
+        "sgs_z": "SGS stress z",
+        "sgs_total": "SGS stress",
+
+        "actuator": "Actuator force",
+        "coriolis": "Coriolis force",
+        "residual": "Residual (LHS - RHS)",
+    }
+
+    colorbar_labels = {
+        "velocity": r"$(\bar{u}-U_h)/U_h$ [-]",
+        "pbar": r"$\bar{p}$",
+
+        "storage": r"$\partial_t\bar{u}+u_t\partial_x\bar{u}$",
+        "storage_time": r"$\partial_t\bar{u}$",
+        "storage_motion": r"$u_t\partial_x\bar{u}$",
+        "storage_acc": r"$-a_t$",
+        "frame_acc": r"$+a_t$",
+
+        "adv_x": r"$\partial_x(u_r^2)$",
+        "adv_y": r"$\partial_y(u_r\bar{v})$",
+        "adv_z": r"$\partial_z(u_r\bar{w})$",
+        "adv_total": r"$\nabla\cdot(u_r\bar{\mathbf{u}})$",
+
+        "pressure": r"$-\partial_x\bar{p}$",
+        "p_net": r"$-\partial_x\bar{p}$",
+
+        "rey_x": r"$-\partial_x\overline{u'u'}$",
+        "rey_y": r"$-\partial_y\overline{u'v'}$",
+        "rey_z": r"$-\partial_z\overline{u'w'}$",
+        "rey_total": r"$-\nabla\cdot\overline{u'\mathbf{u}'}$",
+
+        "sgs_x": r"$-\partial_x\tau_{11}$",
+        "sgs_y": r"$-\partial_y\tau_{12}$",
+        "sgs_z": r"$-\partial_z\tau_{13}$",
+        "sgs_total": r"$-\nabla\cdot\boldsymbol{\tau}_{1j}$",
+
+        "actuator": r"$f_x$",
+        "coriolis": "Coriolis contribution",
+        "residual": "LHS - RHS",
+    }
+
+    # ---------------------------------------------------------
+    # Extract and calculate fields ONCE per phase.
+    # ---------------------------------------------------------
+    phase_data = []
+
+    budget_terms = [
+        "ubar", "vbar", "wbar",
+        "uu", "uv", "uw",
+        "pbar", "xAD",
+        *sgs_keys,
+        storage_key,
+    ]
+
+    for phase in phases:
+
+        if phase == "None":
+            xturb, uturb, aturb = 0, 0, 0
+            phase = None
+        else:
+            xturb, uturb, aturb = motion.loc[
+                phase, ["xturb", "uturb", "aturb"]
+            ]
+
+        # lims are turbine-relative, following get_cv_fields().
+        xlim_ground = np.asarray(lims["xlim"]) + xturb
+
+        vals = sim.slice(
+            budget_terms=budget_terms,
+            phase=phase,
+            xlim=tuple(xlim_ground),
+            ylim=lims["ylim"],
+            zlim=lims["zlim"],
+        )
+
+        x_ground = np.asarray(vals["x"])
+        x = x_ground - xturb
+        y = np.asarray(vals["y"])
+        z = np.asarray(vals["z"])
+
+        # Calculate all local budget terms.
+        fields = local_momentum_budget_fields(
+            vals,
+            x_ground, y, z,
+            uturb=uturb,
+            aturb=aturb,
+            ground_frame=ground_frame,
+            storage_key=storage_key,
+            sgs_keys=sgs_keys,
+            Ro=Ro,
+            latitude=latitude,
+            G_y=G_y,
+            rho=rho,
+        )
+
+        # Select nearest z plane.
+        iz = np.argmin(np.abs(z - z_value))
+        z_plane = z[iz]
+
+        # Streamwise velocity plotting options.
+        if color_mode == "deficit":
+            u_ref = U_h if ground_frame else U_h - uturb
+            velocity = (fields["velocity"] - u_ref) / U_h
+        elif color_mode == "normalized":
+            velocity = fields["velocity"] / U_h
+        elif color_mode == "raw":
+            velocity = fields["velocity"]
+        else:
+            raise ValueError(
+                "color_mode must be 'deficit', 'normalized', or 'raw'."
+            )
+
+        fields["velocity"] = velocity
+
+        # Save only the selected 2D fields.
+        plane_fields = {
+            k: fields[k][:, :, iz]
+            for k in keys
+        }
+
+        phase_data.append({
+            "phase": phase,
+            "x": x,
+            "y": y,
+            "z": z_plane,
+            "fields": plane_fields,
+            "u": fields["velocity"][:, :, iz],
+            "v": np.asarray(vals["vbar"])[:, :, iz],
+        })
+
+    # ---------------------------------------------------------
+    # Generate one figure per requested budget term.
+    # ---------------------------------------------------------
+    ncols = 2
+    nrows = int(np.ceil(len(phases) / ncols))
+
+    if figsize is None:
+        figsize = (10, 2.8 * nrows)
+
+    figures = {}
+
+    for k in keys:
+
+        # -----------------------------------------------------
+        # Shared color limits across all phases.
+        # -----------------------------------------------------
+        if isinstance(color_limits, dict):
+            clim = color_limits.get(k)
+        else:
+            clim = color_limits
+
+        if clim is None:
+            all_values = np.concatenate([
+                d["fields"][k].ravel()
+                for d in phase_data
+            ])
+
+            vmax = np.nanmax(np.abs(all_values))
+            vmax = max(vmax, 1e-12)
+            # clim = (-vmax, vmax)
+            clim = (-0.5, 0.5)
+
+        levels = np.linspace(clim[0], clim[1], nlevels)
+
+        # -----------------------------------------------------
+        # Figure layout
+        # -----------------------------------------------------
+        fig, axes = plt.subplots(
+            nrows,
+            ncols,
+            figsize=figsize,
+            sharex=True,
+            sharey=True,
+            squeeze=False,
+            constrained_layout=True,
+            dpi=300,
+        )
+
+        axes_flat = axes.ravel()
+        stride = max(1, int(quiver_stride))
+        contour = None
+
+        for i, d in enumerate(phase_data):
+
+            ax = axes_flat[i]
+
+            X, Y = np.meshgrid(
+                d["x"] / D,
+                d["y"] / D,
+                indexing="ij",
+            )
+
+            c_p = d["fields"][k]
+
+            contour = ax.contourf(
+                X,
+                Y,
+                c_p,
+                levels=levels,
+                cmap=cmap,
+                extend="both",
+            )
+
+            # -------------------------------------------------
+            # Optional in-plane velocity vectors.
+            # Only relevant when plotting streamwise velocity.
+            # -------------------------------------------------
+            if k == "velocity" and show_quiver:
+
+                Xs = X[::stride, ::stride]
+                Ys = Y[::stride, ::stride]
+
+                Us = d["u"][::stride, ::stride] / U_h
+                Vs = d["v"][::stride, ::stride] / U_h
+
+                speed = np.hypot(Us, Vs)
+
+                valid = (
+                    np.isfinite(Us)
+                    & np.isfinite(Vs)
+                    & (speed >= vector_min)
+                )
+
+                if np.any(valid):
+                    ax.quiver(
+                        Xs[valid],
+                        Ys[valid],
+                        Us[valid],
+                        Vs[valid],
+                        color="k",
+                        angles="xy",
+                        scale_units="xy",
+                        scale=quiver_scale,
+                        pivot="mid",
+                        units="width",
+                        width=quiver_width,
+                        headwidth=3.5,
+                        headlength=4.0,
+                        headaxislength=3.5,
+                        minlength=0,
+                        minshaft=1.0,
+                    )
+
+            # -------------------------------------------------
+            # Panel formatting
+            # -------------------------------------------------
+            ax.set_title(rf"$\phi = {float(d['phase']):.1f}$")
+            ax.set_aspect("equal", adjustable="box")
+
+            ax.set_xlim(
+                lims["xlim"][0] / D,
+                lims["xlim"][1] / D,
+            )
+            ax.set_ylim(
+                lims["ylim"][0] / D,
+                lims["ylim"][1] / D,
+            )
+
+            if i // ncols == nrows - 1:
+                ax.set_xlabel(r"$x/D$ [-]")
+
+            if i % ncols == 0:
+                ax.set_ylabel(r"$y/D$ [-]")
+
+        # Hide unused panels.
+        for ax in axes_flat[len(phases):]:
+            ax.set_visible(False)
+
+        # -----------------------------------------------------
+        # Colorbar and title
+        # -----------------------------------------------------
+        fig.colorbar(
+            contour,
+            ax=axes_flat[:len(phases)].tolist(),
+            orientation="vertical",
+            pad=0.02,
+            shrink=0.9,
+            label=colorbar_labels.get(k, k),
+        )
+
+        fig.suptitle(
+            f"{term_titles.get(k, k)} ({frame_label} frame)\n"
+            rf"Phase-conditioned fields at $z/D = {z_plane / D:.3f}$",
+            fontsize=14,
+        )
+
+        figures[k] = (fig, axes)
+
+    return figures[key] if single_key else figures
+
+
+# %%
+budget_keys = [
+    "storage",
+    "adv_total",
+    "p_net",
+    "rey_total",
+    "sgs_total",
+    "actuator",
+    "residual",
+]
+
+lims = dict(
+    xlim=(-5, 12),
+    ylim=(-5, 5),
+    zlim=(-5, 5),
+)
+
+budget_figs = plot_phase_streamwise(
+    surge_sim,
+    phases,
+    motion,
+    lims=lims,
+    ground_frame=False,
+    z_value=0,
+    D=D,
+    U_h=UInf,
+    key=budget_keys,
+    color_mode = "raw"
+)
+
+# %%
+budget_figs = plot_phase_streamwise(
+    steady_sim,
+    ["None"],
+    motion,
+    lims=lims,
+    ground_frame=False,
+    z_value=0,
+    D=D,
+    U_h=UInf,
+    key=budget_keys,
+    color_mode = "raw",
+)
 
 # %%
 # def damping_inertia(dev, cols=("dT", *CONTRIB)):
