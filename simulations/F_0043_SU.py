@@ -197,7 +197,7 @@ single_inputs = dict(
         problem_name="AD_coriolis_shear",
         job_name="restart_budget_test",
 
-        build_folder="build_opti_restarts",
+        build_folder="build_opti_restarts2",
         queue="spr",
         n_hrs=4,
     )
