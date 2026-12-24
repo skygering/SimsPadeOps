@@ -25,7 +25,15 @@
         "phases": [0.1, 0.2],
         "phase_tol": 0.05,
         "inflow_amplit": 0.0,
-        "inflow_freq":0.0
+        "inflow_freq":0.0,
+        "useRestartFile": false,
+        "restartFile_TID": 10000,
+        "restartFile_RID": 0,
+        "t_restartDump": 10000,
+        "restart_budgets": false,
+        "restart_rid": 0,
+        "restart_tid": 10000,
+        "restart_counter": 10000
     },
     "turb": {
         "xLoc": 5,
